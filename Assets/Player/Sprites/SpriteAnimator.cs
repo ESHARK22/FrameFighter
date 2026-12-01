@@ -1,5 +1,9 @@
+// #define ENABLE_SPRITE_ANIMATOR_LOG
+
+using System.Diagnostics;
 using NaughtyAttributes;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 public enum FacingDirection
 {
@@ -37,7 +41,7 @@ public class SpriteAnimator : MonoBehaviour
     {
         if (frames is null || frames.Length == 0 || spriteRenderer is null)
         {
-            Debug.LogError("[SpriteAnimator] Frames and SpriteRenderer have not been set in the editor!");
+            Log("Update: Frames and SpriteRenderer have not been set in the editor!");
             return;
         }
 
@@ -62,10 +66,12 @@ public class SpriteAnimator : MonoBehaviour
         if (frames != null && frames.Length >= 4)
         {
             _columns = frames.Length / 4;
+            Log($"Calculated {_columns} columns for {frames[0].name}");
         }
         else
         {
             _columns = 0;
+            Log("Could not calculate columns!?!");
         }
     }
     
@@ -73,7 +79,7 @@ public class SpriteAnimator : MonoBehaviour
     {
         if (frames is null || frames.Length == 0 || spriteRenderer is null)
         {
-            Debug.LogError("[SpriteAnimator] Frames and SpriteRenderer have not been set in the editor!");
+            Log("Frames and SpriteRenderer have not been set in the editor!");
             return;
         }
         
@@ -84,5 +90,11 @@ public class SpriteAnimator : MonoBehaviour
         {
             spriteRenderer.sprite = frames[spriteIndex];
         }
+    }
+    
+    [Conditional("ENABLE_SPRITE_ANIMATOR_LOG")]
+    private static void Log(string message)
+    {
+        Debug.Log("[SpriteAnimator] " + message);
     }
 }
