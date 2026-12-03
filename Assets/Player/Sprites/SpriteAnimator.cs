@@ -58,7 +58,10 @@ public class SpriteAnimator : MonoBehaviour
 
     public void SetDirection(FacingDirection newDirection)
     {
+        if (direction == newDirection) return;
+        
         direction = newDirection;
+        UpdateSprite(); // Force an instant update
     }
     
     private void CalculateColumns()
