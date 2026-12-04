@@ -95,6 +95,7 @@ public class SpriteAnimator : MonoBehaviour
         }
     }
     
+    // ReSharper disable Unity.PerformanceAnalysis
     [Conditional("ENABLE_SPRITE_ANIMATOR_LOG")]
     private static void Log(string message)
     {
