@@ -86,6 +86,12 @@ public class SpriteAnimator : MonoBehaviour
             Log($"No sheet found configured for action: {newAction}");
             return;
         }
+        
+        if (targetSheet.framesPerSecond <= 0f)
+        {
+            Debug.LogError($"[SpriteAnimator] Action '{newAction}' has an FPS must be greater than 0!", this);
+            return;
+        }
 
         _activeSheet = targetSheet;
         currentAction = newAction;
