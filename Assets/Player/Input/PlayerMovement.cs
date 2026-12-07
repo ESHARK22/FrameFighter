@@ -21,6 +21,12 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Movement Settings")] [SerializeField]
     private float runSpeed = 7f;
 
+    [BoxGroup("Movement Settings")] [SerializeField]
+    private float baseGravity = 4f; // Slightly heavier base gravity
+
+    [BoxGroup("Movement Settings")] [SerializeField]
+    private float fallMultiplier = 2.5f; // Pull down 2.5x faster when falling
+    
     [BoxGroup("Ground Check")] [SerializeField]
     private LayerMask groundLayer;
 
@@ -33,6 +39,12 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     private Vector2 moveInput;
 
+    private void Awake()
+    {
+        rigidBody.gravityScale = baseGravity;
+        rigidBody.freezeRotation = true;
+    }
+    
     private void OnMove(InputValue value)
     {
         moveInput = value.Get<Vector2>();
@@ -95,7 +107,18 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Horizontal Movement
         var speed = isRunning ? runSpeed : moveSpeed;
         rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
+        
+        // Fast Fall
+        if (rigidBody.linearVelocity.y < 0f)
+        {
+            rigidBody.gravityScale = baseGravity * fallMultiplier;
+        }
+        else
+        {
+            rigidBody.gravityScale = baseGravity;
+        }
     }
 }
