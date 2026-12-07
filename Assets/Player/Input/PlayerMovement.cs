@@ -78,7 +78,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rigidBody.linearVelocity = _moveInput * moveSpeed;
+        rigidBody.linearVelocity = new Vector2(_moveInput.x * moveSpeed, rigidBody.linearVelocity.y);
     }
 
     private void UpdateFacingDirection(Vector2 input)
