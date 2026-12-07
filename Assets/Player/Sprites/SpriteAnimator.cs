@@ -1,5 +1,6 @@
 // #define ENABLE_SPRITE_ANIMATOR_LOG
 
+using System.Collections.Generic;
 using System.Diagnostics;
 using NaughtyAttributes;
 using UnityEngine;
@@ -13,40 +14,56 @@ public enum FacingDirection
     Right = 3
 }
 
+public enum CharacterAction
+{
+    Idle,
+    Walk,
+    Run,
+    Slash
+}
+
+[System.Serializable]
+public class SpriteActionSheet
+{
+    public CharacterAction action;
+    public float framesPerSecond = 10f;
+    public Sprite[] frames;
+}
+
 public class SpriteAnimator : MonoBehaviour
 {
     [BoxGroup("Components")] [Required] [SerializeField]
     private SpriteRenderer spriteRenderer;
 
     [BoxGroup("FrameSettings")] [SerializeField]
-    private FacingDirection direction = FacingDirection.Down;
- 
+    private CharacterAction currentAction = CharacterAction.Idle;
+    
     [BoxGroup("FrameSettings")] [SerializeField]
-    private float framesPerSecond = 10f;
+    private FacingDirection direction = FacingDirection.Down;
     
-    [BoxGroup("FrameSettings")]  [SerializeField]
-    private Sprite[] frames;
+    [BoxGroup("FrameSettings")] [SerializeField]
+    private List<SpriteActionSheet> actionSheets = new List<SpriteActionSheet>();
     
+    private SpriteActionSheet _activeSheet;
     private float _timer;
     private int _currentFrame;
     private int _columns;
 
     private void Start()
     {
-        CalculateColumns();
-        UpdateSprite();
+        Play(currentAction);
     }
     
     private void Update()
     {
-        if (frames is null || frames.Length == 0 || spriteRenderer is null)
+        if (_activeSheet == null || _activeSheet.frames == null || _columns == 0 || spriteRenderer == null)
         {
-            Log("Update: Frames and SpriteRenderer have not been set in the editor!");
+            Log("Update: No active sheet or something is up!");
             return;
         }
 
         _timer += Time.deltaTime;
-        var frameDuration = 1f / framesPerSecond;
+        var frameDuration = 1f / _activeSheet.framesPerSecond;
 
         if (_timer >= frameDuration)
         {
@@ -54,6 +71,27 @@ public class SpriteAnimator : MonoBehaviour
             _currentFrame = (_currentFrame + 1) % _columns;
             UpdateSprite();
         }
+    }
+
+    public void Play(CharacterAction newAction)
+    {
+        // Don't restart if already playing this action
+        if (_activeSheet != null && currentAction == newAction) return;
+
+        var targetSheet = actionSheets.Find(sheet => sheet.action == newAction);
+        if (targetSheet == null)
+        {
+            Log($"No sheet found configured for action: {newAction}");
+            return;
+        }
+
+        _activeSheet = targetSheet;
+        currentAction = newAction;
+        _currentFrame = 0;
+        _timer = 0f;
+
+        CalculateColumns();
+        UpdateSprite();
     }
 
     public void SetDirection(FacingDirection newDirection)
@@ -66,21 +104,21 @@ public class SpriteAnimator : MonoBehaviour
     
     private void CalculateColumns()
     {
-        if (frames != null && frames.Length >= 4)
+        if (_activeSheet?.frames != null && _activeSheet.frames.Length >= 4)
         {
-            _columns = frames.Length / 4;
-            Log($"Calculated {_columns} columns for {frames[0].name}");
+            _columns = _activeSheet.frames.Length / 4;
+            Log($"Calculated {_columns} columns for action: {currentAction}");
         }
         else
         {
             _columns = 0;
-            Log("Could not calculate columns!?!");
+            Log("Could not calculate columns!");
         }
     }
     
     private void UpdateSprite()
     {
-        if (frames is null || frames.Length == 0 || spriteRenderer is null)
+        if (_activeSheet?.frames == null || _columns == 0 || spriteRenderer == null)
         {
             Log("Frames and SpriteRenderer have not been set in the editor!");
             return;
@@ -89,9 +127,9 @@ public class SpriteAnimator : MonoBehaviour
         // Row offset: (0, 1, 2, or 3) * columns + current frame in row
         int spriteIndex = ((int)direction * _columns) + _currentFrame;
 
-        if (spriteIndex >= 0 && spriteIndex < frames.Length)
+        if (spriteIndex >= 0 && spriteIndex < _activeSheet.frames.Length)
         {
-            spriteRenderer.sprite = frames[spriteIndex];
+            spriteRenderer.sprite = _activeSheet.frames[spriteIndex];
         }
     }
     
