@@ -54,6 +54,18 @@ public class SpriteAnimator : MonoBehaviour
         Play(currentAction);
     }
     
+    private void Awake()
+    {
+        ValidateAllSheets();
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        ValidateAllSheets();
+    }
+#endif
+    
     private void Update()
     {
         if (_activeSheet == null || _activeSheet.frames == null || _columns == 0 || spriteRenderer == null)
@@ -87,12 +99,6 @@ public class SpriteAnimator : MonoBehaviour
             return;
         }
         
-        if (targetSheet.framesPerSecond <= 0f)
-        {
-            Debug.LogError($"[SpriteAnimator] Action '{newAction}' has an FPS must be greater than 0!", this);
-            return;
-        }
-
         _activeSheet = targetSheet;
         currentAction = newAction;
         _currentFrame = 0;
@@ -138,6 +144,44 @@ public class SpriteAnimator : MonoBehaviour
         if (spriteIndex >= 0 && spriteIndex < _activeSheet.frames.Length)
         {
             spriteRenderer.sprite = _activeSheet.frames[spriteIndex];
+        }
+    }
+
+    private void ValidateAllSheets()
+    {
+        if (actionSheets == null || actionSheets.Count == 0)
+        {
+            Debug.LogError($"[SpriteAnimator] No sheets have been defined!");
+            return;
+        }
+        
+        var seenActions = new HashSet<CharacterAction>();
+        foreach (var sheet in actionSheets) {
+    
+            // Check for duplicates
+            if (!seenActions.Add(sheet.action))
+            {
+                Debug.LogWarning($"[SpriteAnimator] Duplicate sheet configured for action '{sheet.action}'!", this);
+            }
+    
+            // Check for missing frames
+            if (sheet.frames == null || sheet.frames.Length == 0)
+            {
+                Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has no frames assigned!", this);
+                continue;
+            }
+    
+            // Check for invalid 4-direction frame counts
+            if (sheet.frames.Length < 4 || sheet.frames.Length % 4 != 0)
+            {
+                Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has {sheet.frames.Length} frames. Total frames must divide evenly by 4 for LPC sheets!", this);
+            }
+    
+            // Check for invalid FPS
+            if (sheet.framesPerSecond <= 0f)
+            {
+                Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has invalid FPS ({sheet.framesPerSecond}). Must be > 0!", this);
+            }
         }
     }
     
