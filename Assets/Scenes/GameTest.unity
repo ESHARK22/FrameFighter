@@ -310,6 +310,29 @@ MonoBehaviour:
     - {fileID: 6353493238045033901, guid: c47063666732441a58762a071308a977, type: 3}
     - {fileID: -6791711555258386103, guid: c47063666732441a58762a071308a977, type: 3}
     - {fileID: 339011878478650101, guid: c47063666732441a58762a071308a977, type: 3}
+  - action: 4
+    framesPerSecond: 10
+    frames:
+    - {fileID: 4281637774074219296, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -7862396843884538191, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 8276514422256456541, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -3697937850672776721, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 4987614716155920338, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -1184746109927277663, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -4845626741048118468, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 7014594740173477433, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 1578323387413840467, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 7655840988501763603, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -9197958414588387290, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -5086767228222736262, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 6181903233876262169, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 6085027727657474495, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -7558048255918937315, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 1978480726327293745, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -6132592246010354800, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: -418148235218303146, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 4014067163673467108, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
+    - {fileID: 1506671210523702264, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
 --- !u!212 &300885304
 SpriteRenderer:
   serializedVersion: 3

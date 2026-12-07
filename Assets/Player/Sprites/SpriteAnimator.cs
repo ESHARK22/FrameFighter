@@ -19,7 +19,8 @@ public enum CharacterAction
     Idle,
     Walk,
     Run,
-    Slash
+    Slash,
+    Jump
 }
 
 [System.Serializable]

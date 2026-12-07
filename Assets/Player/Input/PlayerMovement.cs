@@ -64,16 +64,25 @@ public class PlayerMovement : MonoBehaviour
         {
             case > 0.01f:
                 spriteAnimator.SetDirection(FacingDirection.Right);
-                spriteAnimator.Play(CharacterAction.Walk);
                 break;
             case < -0.01f:
                 spriteAnimator.SetDirection(FacingDirection.Left);
-                spriteAnimator.Play(CharacterAction.Walk);
-                break;
-            default:
-                spriteAnimator.Play(CharacterAction.Idle);
                 break;
         }
+        
+        // Animation Priority: Air > Walk > Idle
+        if (!isGrounded)
+        {
+            spriteAnimator.Play(CharacterAction.Jump);
+        }
+        else if (Mathf.Abs(_moveInput.x) > 0.01f)
+        {
+            spriteAnimator.Play(CharacterAction.Walk);
+        }
+        else
+        {
+            spriteAnimator.Play(CharacterAction.Idle);
+        }    
 
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
         isGrounded = hit.collider != null;
