@@ -63,7 +63,9 @@ public class SpriteAnimator : MonoBehaviour
         }
 
         _timer += Time.deltaTime;
-        var frameDuration = 1f / _activeSheet.framesPerSecond;
+        // Don't allow fps to be infinite
+        var fps = Mathf.Max(0.001f, _activeSheet.framesPerSecond);
+        var frameDuration = 1f / fps;
 
         if (_timer >= frameDuration)
         {
