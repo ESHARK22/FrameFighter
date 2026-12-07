@@ -1,4 +1,4 @@
-// #define ENABLE_SPRITE_ANIMATOR_LOG
+#define ENABLE_SPRITE_ANIMATOR_LOG
 
 using System.Collections.Generic;
 using System.Diagnostics;

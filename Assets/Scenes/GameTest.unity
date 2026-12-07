@@ -245,7 +245,7 @@ MonoBehaviour:
   direction: 2
   actionSheets:
   - action: 0
-    framesPerSecond: 6
+    framesPerSecond: 1
     frames:
     - {fileID: 8793639957104055765, guid: 70a5dc3e837f44533ac60bd2fabcb6fa, type: 3}
     - {fileID: 6084859605308855041, guid: 70a5dc3e837f44533ac60bd2fabcb6fa, type: 3}
@@ -367,9 +367,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveAction: {fileID: -1680190386980627800, guid: 6b7b099f04a6e4606ad09834f9bb715b, type: 3}
+  jumpAction: {fileID: -2099379676528639254, guid: 6b7b099f04a6e4606ad09834f9bb715b, type: 3}
   rigidBody: {fileID: 300885300}
   spriteAnimator: {fileID: 300885303}
   moveSpeed: 4
+  jumpForce: 12
+  isGrounded: 0
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
