@@ -23,6 +23,9 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Movement Settings")] [SerializeField]
     private float jumpForce = 12f;
 
+    [BoxGroup("Ground Check")] [SerializeField]
+    private LayerMask groundLayer;
+    
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     private bool isGrounded;
     
@@ -66,11 +69,10 @@ public class PlayerMovement : MonoBehaviour
                 break;
         }
         
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f);
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
         isGrounded = hit.collider != null;
         
         Debug.DrawRay(transform.position, Vector2.down * 1.2f, isGrounded ? Color.green : Color.red);
-
         
         if (jumpAction.action.WasPressedThisFrame() && isGrounded)
         {
