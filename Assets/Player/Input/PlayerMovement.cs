@@ -38,13 +38,7 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         _moveInput = moveAction.action.ReadValue<Vector2>();
-        
-        // Normalize so diagonal movement isn't faster
-        if (_moveInput.sqrMagnitude > 1f)
-        {
-            _moveInput.Normalize();
-        }
-        
+
         if (_moveInput.sqrMagnitude > 0.01f)
         {
             UpdateFacingDirection(_moveInput);
