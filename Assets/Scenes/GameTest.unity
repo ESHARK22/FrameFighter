@@ -171,7 +171,7 @@ Rigidbody2D:
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: a6c72908b51ef483996d22d16eb48350, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -326,6 +326,9 @@ MonoBehaviour:
   spriteAnimator: {fileID: 300885303}
   moveSpeed: 4
   jumpForce: 12
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
   isGrounded: 0
 --- !u!70 &300885306
 CapsuleCollider2D:
@@ -618,7 +621,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 963292313}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Env
   m_TagString: Untagged
   m_Icon: {fileID: 2800000, guid: 2b4dc2675d0c348ad9deb79a4d69d36e, type: 3}
@@ -653,7 +656,7 @@ GameObject:
   - component: {fileID: 1815078937}
   - component: {fileID: 1815078936}
   - component: {fileID: 1815078938}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -792,7 +795,7 @@ GameObject:
   - component: {fileID: 2099926485}
   - component: {fileID: 2099926484}
   - component: {fileID: 2099926486}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Platform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -868,7 +871,7 @@ Transform:
   m_GameObject: {fileID: 2099926483}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.68, z: 0}
   m_LocalScale: {x: 5.17, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
