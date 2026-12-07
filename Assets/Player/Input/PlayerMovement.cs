@@ -42,6 +42,11 @@ public class PlayerMovement : MonoBehaviour
         if (_moveInput.sqrMagnitude > 0.01f)
         {
             UpdateFacingDirection(_moveInput);
+            spriteAnimator.Play(CharacterAction.Walk);
+        }
+        else
+        {
+            spriteAnimator.Play(CharacterAction.Idle);
         }
     }
 
