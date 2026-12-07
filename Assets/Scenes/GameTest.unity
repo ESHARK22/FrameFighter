@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 300885301}
   - component: {fileID: 300885304}
   - component: {fileID: 300885303}
+  - component: {fileID: 300885305}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -335,6 +336,22 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &300885305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300885297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96e4ab096a8248e5ab8db3c763fb2d88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  moveAction: {fileID: -1680190386980627800, guid: 6b7b099f04a6e4606ad09834f9bb715b, type: 3}
+  rigidBody: {fileID: 300885300}
+  spriteAnimator: {fileID: 300885303}
+  moveSpeed: 4
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
