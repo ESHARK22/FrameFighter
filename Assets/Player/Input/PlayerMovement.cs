@@ -10,13 +10,13 @@ public class PlayerMovement : MonoBehaviour
 
     [BoxGroup("Components")] [Required] [SerializeField]
     private InputActionReference jumpAction;
-    
+
     [BoxGroup("Components")] [Required] [SerializeField]
     private Rigidbody2D rigidBody;
-    
+
     [BoxGroup("Components")] [Required] [SerializeField]
     private SpriteAnimator spriteAnimator;
-    
+
     [BoxGroup("Movement Settings")] [SerializeField]
     private float moveSpeed = 4f;
 
@@ -25,10 +25,10 @@ public class PlayerMovement : MonoBehaviour
 
     [BoxGroup("Ground Check")] [SerializeField]
     private LayerMask groundLayer;
-    
+
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     private bool isGrounded;
-    
+
     private Vector2 _moveInput;
 
     private void Awake()
@@ -41,12 +41,18 @@ public class PlayerMovement : MonoBehaviour
     {
         moveAction.action.Enable();
         jumpAction.action.Enable();
+
+        jumpAction.action.started += OnJumpStarted;
+        jumpAction.action.canceled += OnJumpCanceled;
     }
 
     private void OnDisable()
     {
         moveAction.action.Disable();
         jumpAction.action.Disable();
+
+        jumpAction.action.started -= OnJumpStarted;
+        jumpAction.action.canceled -= OnJumpCanceled;
     }
 
     private void Update()
@@ -68,22 +74,34 @@ public class PlayerMovement : MonoBehaviour
                 spriteAnimator.Play(CharacterAction.Idle);
                 break;
         }
-        
+
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
         isGrounded = hit.collider != null;
-        
-        Debug.DrawRay(transform.position, Vector2.down * 1.2f, isGrounded ? Color.green : Color.red);
-        
-        if (jumpAction.action.WasPressedThisFrame() && isGrounded)
-        {
-            Debug.Log("Jump");
-            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, jumpForce);
-        }
+
+        // Debug.DrawRay(transform.position, Vector2.down * 1.2f, isGrounded ? Color.green : Color.red);
     }
 
     private void FixedUpdate()
     {
         rigidBody.linearVelocity = new Vector2(_moveInput.x * moveSpeed, rigidBody.linearVelocity.y);
+    }
+
+    private void OnJumpStarted(InputAction.CallbackContext context)
+    {
+        if (isGrounded)
+        {
+            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, jumpForce);
+        }
+    }
+
+    private void OnJumpCanceled(InputAction.CallbackContext context)
+    {
+        // Variable Jump Height
+        // If the player lets go of the button while still rising, cut upward momentum in half!
+        if (rigidBody.linearVelocity.y > 0f)
+        {
+            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, rigidBody.linearVelocity.y * 0.5f);
+        }
     }
 
     private void UpdateFacingDirection(Vector2 input)
