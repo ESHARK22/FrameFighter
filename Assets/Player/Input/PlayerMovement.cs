@@ -69,6 +69,9 @@ public class PlayerMovement : MonoBehaviour
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f);
         isGrounded = hit.collider != null;
         
+        Debug.DrawRay(transform.position, Vector2.down * 1.2f, isGrounded ? Color.green : Color.red);
+
+        
         if (jumpAction.action.WasPressedThisFrame() && isGrounded)
         {
             Debug.Log("Jump");
