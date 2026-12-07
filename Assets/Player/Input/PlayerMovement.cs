@@ -1,6 +1,7 @@
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(SpriteAnimator))]
 public class PlayerMovement : MonoBehaviour
@@ -11,6 +12,9 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Components")] [Required] [SerializeField]
     private InputActionReference jumpAction;
 
+    [BoxGroup("Components")] [Required] [SerializeField]
+    private InputActionReference sprintAction;
+    
     [BoxGroup("Components")] [Required] [SerializeField]
     private Rigidbody2D rigidBody;
 
@@ -23,13 +27,20 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Movement Settings")] [SerializeField]
     private float jumpForce = 12f;
 
+    [BoxGroup("Movement Settings")] [SerializeField]
+    private float runSpeed = 7f;
+
     [BoxGroup("Ground Check")] [SerializeField]
     private LayerMask groundLayer;
 
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     private bool isGrounded;
 
-    private Vector2 _moveInput;
+    [BoxGroup("Debug")] [ReadOnly] [SerializeField]
+    private bool isRunning;
+    
+    [BoxGroup("Debug")] [ReadOnly] [SerializeField]
+    private Vector2 moveInput;
 
     private void Awake()
     {
@@ -41,6 +52,7 @@ public class PlayerMovement : MonoBehaviour
     {
         moveAction.action.Enable();
         jumpAction.action.Enable();
+        sprintAction.action.Enable();
 
         jumpAction.action.started += OnJumpStarted;
         jumpAction.action.canceled += OnJumpCanceled;
@@ -50,6 +62,7 @@ public class PlayerMovement : MonoBehaviour
     {
         moveAction.action.Disable();
         jumpAction.action.Disable();
+        sprintAction.action.Disable();
 
         jumpAction.action.started -= OnJumpStarted;
         jumpAction.action.canceled -= OnJumpCanceled;
@@ -57,10 +70,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        _moveInput = moveAction.action.ReadValue<Vector2>();
-
+        moveInput = moveAction.action.ReadValue<Vector2>();
+        isRunning = sprintAction.action.IsPressed();
+        
         // Horizontal Movement
-        switch (_moveInput.x)
+        switch (moveInput.x)
         {
             case > 0.01f:
                 spriteAnimator.SetDirection(FacingDirection.Right);
@@ -69,20 +83,20 @@ public class PlayerMovement : MonoBehaviour
                 spriteAnimator.SetDirection(FacingDirection.Left);
                 break;
         }
-        
-        // Animation Priority: Air > Walk > Idle
+
+        // Animation Priority: Air > Walk/Run > Idle
         if (!isGrounded)
         {
             spriteAnimator.Play(CharacterAction.Jump);
         }
-        else if (Mathf.Abs(_moveInput.x) > 0.01f)
+        else if (Mathf.Abs(moveInput.x) > 0.01f)
         {
-            spriteAnimator.Play(CharacterAction.Walk);
+            spriteAnimator.Play(isRunning ? CharacterAction.Run : CharacterAction.Walk);
         }
         else
         {
             spriteAnimator.Play(CharacterAction.Idle);
-        }    
+        }
 
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
         isGrounded = hit.collider != null;
@@ -92,7 +106,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rigidBody.linearVelocity = new Vector2(_moveInput.x * moveSpeed, rigidBody.linearVelocity.y);
+        float speed = isRunning ? runSpeed : moveSpeed;
+        rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
     }
 
     private void OnJumpStarted(InputAction.CallbackContext context)
