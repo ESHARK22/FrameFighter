@@ -51,19 +51,19 @@ public class PlayerMovement : MonoBehaviour
         _moveInput = moveAction.action.ReadValue<Vector2>();
 
         // Horizontal Movement
-        if (_moveInput.x > 0.01f)
+        switch (_moveInput.x)
         {
-            spriteAnimator.SetDirection(FacingDirection.Right);
-            spriteAnimator.Play(CharacterAction.Walk);
-        }
-        else if (_moveInput.x < -0.01f)
-        {
-            spriteAnimator.SetDirection(FacingDirection.Left);
-            spriteAnimator.Play(CharacterAction.Walk);
-        }
-        else
-        {
-            spriteAnimator.Play(CharacterAction.Idle);
+            case > 0.01f:
+                spriteAnimator.SetDirection(FacingDirection.Right);
+                spriteAnimator.Play(CharacterAction.Walk);
+                break;
+            case < -0.01f:
+                spriteAnimator.SetDirection(FacingDirection.Left);
+                spriteAnimator.Play(CharacterAction.Walk);
+                break;
+            default:
+                spriteAnimator.Play(CharacterAction.Idle);
+                break;
         }
         
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f);
@@ -71,6 +71,7 @@ public class PlayerMovement : MonoBehaviour
         
         if (jumpAction.action.WasPressedThisFrame() && isGrounded)
         {
+            Debug.Log("Jump");
             rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, jumpForce);
         }
     }
