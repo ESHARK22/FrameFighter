@@ -32,6 +32,9 @@ public class PlayerMovement : MonoBehaviour
     [BoxGroup("Movement Settings")] [SerializeField]
     private float fallMultiplier = 2.5f;
 
+    [BoxGroup("Movement Settings")] [SerializeField]
+    private float groundFriction = 10f;
+
     [BoxGroup("Ground Check")] [SerializeField]
     private LayerMask groundLayer;
 
@@ -64,7 +67,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (value.isPressed)
         {
-            if (isGrounded)
+            if (isGrounded && !spriteAnimator.IsLocked)
             {
                 rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, jumpForce);
             }
@@ -81,13 +84,21 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnAttack(InputValue value)
     {
-        // Only attack on button-down, and not already attacking
         if (value.isPressed && !spriteAnimator.IsLocked)
         {
-            // Only halt momentum if standing on the floor; preserve if in midair
             if (isGrounded)
             {
-                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+                if (isRunning && Mathf.Abs(moveInput.x) > 0.01f)
+                {
+                    var dashSpeed = runSpeed * 1.5f;
+                    rigidBody.linearVelocity =
+                        new Vector2(Mathf.Sign(moveInput.x) * dashSpeed, rigidBody.linearVelocity.y);
+                }
+                else
+                {
+                    rigidBody.linearVelocity =
+                        new Vector2(rigidBody.linearVelocity.x * 0.25f, rigidBody.linearVelocity.y);
+                }
             }
 
             spriteAnimator.PlayOneShot(CharacterAction.Slash,
@@ -134,9 +145,13 @@ public class PlayerMovement : MonoBehaviour
         {
             if (isGrounded)
             {
-                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+                var slideX = Mathf.Lerp(rigidBody.linearVelocity.x, 0f, groundFriction * Time.fixedDeltaTime);
+                if (Mathf.Abs(slideX) < 0.05f) slideX = 0f;
+
+                rigidBody.linearVelocity = new Vector2(slideX, rigidBody.linearVelocity.y);
             }
-        } else
+        }
+        else
         {
             var speed = isRunning ? runSpeed : moveSpeed;
             rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
