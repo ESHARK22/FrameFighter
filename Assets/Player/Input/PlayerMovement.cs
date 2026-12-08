@@ -1,7 +1,6 @@
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(SpriteAnimator), typeof(PlayerInput))]
 public class PlayerMovement : MonoBehaviour
@@ -22,7 +21,14 @@ public class PlayerMovement : MonoBehaviour
     private float runSpeed = 7f;
 
     [BoxGroup("Movement Settings")] [SerializeField]
+    private float fastFallMultiplier = 1.5f;
+
+    [BoxGroup("Movement Settings")] [SerializeField]
+    private float terminalVelocity = 20f;
+
+    [BoxGroup("Movement Settings")] [SerializeField]
     private float baseGravity = 4f;
+
     [BoxGroup("Movement Settings")] [SerializeField]
     private float fallMultiplier = 2.5f;
 
@@ -75,17 +81,25 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnAttack(InputValue value)
     {
-        // Only attack on button-down, if grounded, and not already attacking
-        if (value.isPressed && !spriteAnimator.IsLocked && isGrounded)
+        // Only attack on button-down, and not already attacking
+        if (value.isPressed && !spriteAnimator.IsLocked)
         {
-            rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+            // Only halt momentum if standing on the floor; preserve if in midair
+            if (isGrounded)
+            {
+                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+            }
 
-            spriteAnimator.PlayOneShot(CharacterAction.Slash, () => { spriteAnimator.Play(CharacterAction.Idle); });
+            spriteAnimator.PlayOneShot(CharacterAction.Slash,
+                () => { spriteAnimator.Play(isGrounded ? CharacterAction.Idle : CharacterAction.Jump); });
         }
     }
 
     private void Update()
     {
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
+        isGrounded = hit.collider;
+
         if (spriteAnimator.IsLocked) return;
 
         // Horizontal Direction
@@ -98,9 +112,6 @@ public class PlayerMovement : MonoBehaviour
                 spriteAnimator.SetDirection(FacingDirection.Left);
                 break;
         }
-        
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
-        isGrounded = hit.collider;
 
         // Animation Priority: Air > Walk/Run > Idle
         if (!isGrounded)
@@ -121,22 +132,34 @@ public class PlayerMovement : MonoBehaviour
     {
         if (spriteAnimator.IsLocked)
         {
-            rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
-            return;
+            if (isGrounded)
+            {
+                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+            }
+        } else
+        {
+            var speed = isRunning ? runSpeed : moveSpeed;
+            rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
         }
 
-        // Horizontal Movement
-        var speed = isRunning ? runSpeed : moveSpeed;
-        rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
+        // Gravity + Fast Fall Action
+        var isFastFalling = !isGrounded && moveInput.y < -0.5f;
 
-        // Fast Fall
         if (rigidBody.linearVelocity.y < 0f)
         {
-            rigidBody.gravityScale = baseGravity * fallMultiplier;
+            var gravity = baseGravity * fallMultiplier;
+            if (isFastFalling) gravity *= fastFallMultiplier;
+            rigidBody.gravityScale = gravity;
         }
         else
         {
-            rigidBody.gravityScale = baseGravity;
+            rigidBody.gravityScale = isFastFalling ? baseGravity * fastFallMultiplier : baseGravity;
+        }
+
+        // Clamp Terminal Velocity 
+        if (rigidBody.linearVelocity.y < -terminalVelocity)
+        {
+            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, -terminalVelocity);
         }
     }
 }

@@ -416,6 +416,8 @@ MonoBehaviour:
   moveSpeed: 4
   jumpForce: 11.5
   runSpeed: 7
+  fastFallMultiplier: 1.5
+  terminalVelocity: 20
   baseGravity: 3.5
   fallMultiplier: 2.5
   groundLayer:
