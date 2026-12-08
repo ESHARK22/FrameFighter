@@ -289,7 +289,7 @@ MonoBehaviour:
     - {fileID: 6989817996749610671, guid: 8cf5fac97036342e49e9f0ecb1995a19, type: 3}
   - action: 3
     framesPerSecond: 10
-    loop: 1
+    loop: 0
     frames:
     - {fileID: -6939695964637348897, guid: c47063666732441a58762a071308a977, type: 3}
     - {fileID: 4408985956767555964, guid: c47063666732441a58762a071308a977, type: 3}
