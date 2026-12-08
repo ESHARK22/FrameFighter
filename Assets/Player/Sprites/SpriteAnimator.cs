@@ -51,9 +51,10 @@ public class SpriteAnimator : MonoBehaviour
     private int _currentFrame;
     private int _columns;
 
-    // PlayerMovement need access
+    // Fighter need access
     public bool IsLocked { get; private set; }
-
+    public FacingDirection Direction => direction;
+    
     private System.Action _onAnimationComplete;
 
     private void Start()

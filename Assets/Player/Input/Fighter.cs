@@ -3,13 +3,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(SpriteAnimator), typeof(PlayerInput))]
-public class PlayerMovement : MonoBehaviour
+public class Fighter : MonoBehaviour
 {
     [BoxGroup("Components")] [Required] [SerializeField]
-    private Rigidbody2D rigidBody;
+    protected Rigidbody2D rigidBody;
 
     [BoxGroup("Components")] [Required] [SerializeField]
-    private SpriteAnimator spriteAnimator;
+    protected SpriteAnimator spriteAnimator;
 
     [BoxGroup("Movement Settings")] [SerializeField]
     private float moveSpeed = 4f;
@@ -39,15 +39,33 @@ public class PlayerMovement : MonoBehaviour
     private LayerMask groundLayer;
 
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
-    private bool isGrounded;
+    protected bool isGrounded;
 
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     private bool isRunning;
 
     [BoxGroup("Debug")] [ReadOnly] [SerializeField]
-    private Vector2 moveInput;
+    protected Vector2 moveInput;
 
-    private void Awake()
+    [BoxGroup("Fighter Stats")] [SerializeField]
+    protected int stocks = 3;
+
+    [BoxGroup("Fighter Stats")] [SerializeField]
+    protected float weightMultiplier = 1f;
+
+    [BoxGroup("Fighter Stats")] [SerializeField]
+    protected float baseAttackForce = 10f;
+
+    [BoxGroup("Fighter Stats")] [SerializeField]
+    protected float abilityCooldown = 3f;
+
+    private float _lastAbilityTime = -999f;
+
+    public int Stocks => stocks;
+    public float WeightMultiplier => weightMultiplier;
+    public float BaseAttackForce => baseAttackForce;
+    
+    protected virtual void Awake()
     {
         rigidBody.gravityScale = baseGravity;
         rigidBody.freezeRotation = true;
@@ -105,8 +123,27 @@ public class PlayerMovement : MonoBehaviour
                 () => { spriteAnimator.Play(isGrounded ? CharacterAction.Idle : CharacterAction.Jump); });
         }
     }
+    
+    private void OnAbility(InputValue value)
+    {
+        if (!value.isPressed) return;
 
-    private void Update()
+        if (Time.time < _lastAbilityTime + abilityCooldown)
+        {
+            Debug.Log($"[{gameObject.name}] Ability on cooldown!");
+            return;
+        }
+
+        _lastAbilityTime = Time.time;
+        UseAbility();
+    }
+    
+    public virtual void UseAbility()
+    {
+        Debug.Log($"[{gameObject.name}] Base UseAbility() triggered!");
+    }
+
+    protected virtual void Update()
     {
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer);
         isGrounded = hit.collider;
@@ -139,7 +176,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
         if (spriteAnimator.IsLocked)
         {
