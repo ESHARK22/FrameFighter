@@ -28,6 +28,7 @@ public class SpriteActionSheet
 {
     public CharacterAction action;
     public float framesPerSecond = 10f;
+    public bool loop = true;
     public Sprite[] frames;
 }
 
@@ -38,23 +39,28 @@ public class SpriteAnimator : MonoBehaviour
 
     [BoxGroup("FrameSettings")] [SerializeField]
     private CharacterAction currentAction = CharacterAction.Idle;
-    
+
     [BoxGroup("FrameSettings")] [SerializeField]
     private FacingDirection direction = FacingDirection.Down;
-    
+
     [BoxGroup("FrameSettings")] [SerializeField]
     private List<SpriteActionSheet> actionSheets = new List<SpriteActionSheet>();
-    
+
     private SpriteActionSheet _activeSheet;
     private float _timer;
     private int _currentFrame;
     private int _columns;
 
+    // PlayerMovement need access
+    public bool IsLocked { get; private set; }
+
+    private System.Action _onAnimationComplete;
+
     private void Start()
     {
         Play(currentAction);
     }
-    
+
     private void Awake()
     {
         ValidateAllSheets();
@@ -66,7 +72,7 @@ public class SpriteAnimator : MonoBehaviour
         ValidateAllSheets();
     }
 #endif
-    
+
     private void Update()
     {
         if (_activeSheet == null || _activeSheet.frames == null || _columns == 0 || spriteRenderer == null)
@@ -76,6 +82,7 @@ public class SpriteAnimator : MonoBehaviour
         }
 
         _timer += Time.deltaTime;
+        
         // Don't allow fps to be infinite
         var fps = Mathf.Max(0.001f, _activeSheet.framesPerSecond);
         var frameDuration = 1f / fps;
@@ -83,13 +90,36 @@ public class SpriteAnimator : MonoBehaviour
         if (_timer >= frameDuration)
         {
             _timer -= frameDuration;
-            _currentFrame = (_currentFrame + 1) % _columns;
+            _currentFrame++;
+
+            if (_currentFrame >= _columns)
+            {
+                if (_activeSheet.loop)
+                {
+                    _currentFrame = 0;
+                }
+                else
+                {
+                    // Clamp to the last frame and finish
+                    _currentFrame = _columns - 1;
+                    IsLocked = false;
+
+                    var callback = _onAnimationComplete;
+                    _onAnimationComplete = null;
+                    callback?.Invoke();
+                    return;
+                }
+            }
+
             UpdateSprite();
         }
     }
 
     public void Play(CharacterAction newAction)
     {
+        // Don't interrupt one shot actions
+        if (IsLocked) return;
+
         // Don't restart if already playing this action
         if (_activeSheet != null && currentAction == newAction) return;
 
@@ -99,7 +129,29 @@ public class SpriteAnimator : MonoBehaviour
             Log($"No sheet found configured for action: {newAction}");
             return;
         }
-        
+
+        _activeSheet = targetSheet;
+        currentAction = newAction;
+        _currentFrame = 0;
+        _timer = 0f;
+
+        CalculateColumns();
+        UpdateSprite();
+    }
+
+    public void PlayOneShot(CharacterAction newAction, System.Action onComplete = null)
+    {
+        IsLocked = true;
+        _onAnimationComplete = onComplete;
+
+        var targetSheet = actionSheets.Find(sheet => sheet.action == newAction);
+        if (targetSheet == null)
+        {
+            Log($"No sheet found configured for action: {newAction}");
+            IsLocked = false;
+            return;
+        }
+
         _activeSheet = targetSheet;
         currentAction = newAction;
         _currentFrame = 0;
@@ -111,12 +163,12 @@ public class SpriteAnimator : MonoBehaviour
 
     public void SetDirection(FacingDirection newDirection)
     {
-        if (direction == newDirection) return;
-        
+        if (IsLocked || direction == newDirection) return;
+
         direction = newDirection;
         UpdateSprite(); // Force an instant update
     }
-    
+
     private void CalculateColumns()
     {
         if (_activeSheet?.frames != null && _activeSheet.frames.Length >= 4)
@@ -130,7 +182,7 @@ public class SpriteAnimator : MonoBehaviour
             Log("Could not calculate columns!");
         }
     }
-    
+
     private void UpdateSprite()
     {
         if (_activeSheet?.frames == null || _columns == 0 || spriteRenderer == null)
@@ -138,7 +190,7 @@ public class SpriteAnimator : MonoBehaviour
             Log("Frames and SpriteRenderer have not been set in the editor!");
             return;
         }
-        
+
         // Row offset: (0, 1, 2, or 3) * columns + current frame in row
         int spriteIndex = ((int)direction * _columns) + _currentFrame;
 
@@ -155,37 +207,41 @@ public class SpriteAnimator : MonoBehaviour
             Debug.LogError($"[SpriteAnimator] No sheets have been defined!");
             return;
         }
-        
+
         var seenActions = new HashSet<CharacterAction>();
-        foreach (var sheet in actionSheets) {
-    
+        foreach (var sheet in actionSheets)
+        {
             // Check for duplicates
             if (!seenActions.Add(sheet.action))
             {
                 Debug.LogWarning($"[SpriteAnimator] Duplicate sheet configured for action '{sheet.action}'!", this);
             }
-    
+
             // Check for missing frames
             if (sheet.frames == null || sheet.frames.Length == 0)
             {
                 Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has no frames assigned!", this);
                 continue;
             }
-    
+
             // Check for invalid 4-direction frame counts
             if (sheet.frames.Length < 4 || sheet.frames.Length % 4 != 0)
             {
-                Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has {sheet.frames.Length} frames. Total frames must divide evenly by 4 for LPC sheets!", this);
+                Debug.LogError(
+                    $"[SpriteAnimator] Action '{sheet.action}' has {sheet.frames.Length} frames. Total frames must divide evenly by 4 for LPC sheets!",
+                    this);
             }
-    
+
             // Check for invalid FPS
             if (sheet.framesPerSecond <= 0f)
             {
-                Debug.LogError($"[SpriteAnimator] Action '{sheet.action}' has invalid FPS ({sheet.framesPerSecond}). Must be > 0!", this);
+                Debug.LogError(
+                    $"[SpriteAnimator] Action '{sheet.action}' has invalid FPS ({sheet.framesPerSecond}). Must be > 0!",
+                    this);
             }
         }
     }
-    
+
     // ReSharper disable Unity.PerformanceAnalysis
     [Conditional("ENABLE_SPRITE_ANIMATOR_LOG")]
     private static void Log(string message)

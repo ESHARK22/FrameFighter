@@ -201,6 +201,7 @@ MonoBehaviour:
   actionSheets:
   - action: 0
     framesPerSecond: 1
+    loop: 1
     frames:
     - {fileID: 8793639957104055765, guid: 70a5dc3e837f44533ac60bd2fabcb6fa, type: 3}
     - {fileID: 6084859605308855041, guid: 70a5dc3e837f44533ac60bd2fabcb6fa, type: 3}
@@ -212,6 +213,7 @@ MonoBehaviour:
     - {fileID: -2073685336235588006, guid: 70a5dc3e837f44533ac60bd2fabcb6fa, type: 3}
   - action: 1
     framesPerSecond: 10
+    loop: 1
     frames:
     - {fileID: -8296385383580801948, guid: 3ad4ff0069de6418eac0b0bcbe65bff1, type: 3}
     - {fileID: 3218353051568008401, guid: 3ad4ff0069de6418eac0b0bcbe65bff1, type: 3}
@@ -251,6 +253,7 @@ MonoBehaviour:
     - {fileID: 8487346413091855888, guid: 3ad4ff0069de6418eac0b0bcbe65bff1, type: 3}
   - action: 2
     framesPerSecond: 10
+    loop: 1
     frames:
     - {fileID: -1882347247711912902, guid: 8cf5fac97036342e49e9f0ecb1995a19, type: 3}
     - {fileID: 7439426567979852956, guid: 8cf5fac97036342e49e9f0ecb1995a19, type: 3}
@@ -286,6 +289,7 @@ MonoBehaviour:
     - {fileID: 6989817996749610671, guid: 8cf5fac97036342e49e9f0ecb1995a19, type: 3}
   - action: 3
     framesPerSecond: 10
+    loop: 1
     frames:
     - {fileID: -6939695964637348897, guid: c47063666732441a58762a071308a977, type: 3}
     - {fileID: 4408985956767555964, guid: c47063666732441a58762a071308a977, type: 3}
@@ -313,6 +317,7 @@ MonoBehaviour:
     - {fileID: 339011878478650101, guid: c47063666732441a58762a071308a977, type: 3}
   - action: 4
     framesPerSecond: 10
+    loop: 1
     frames:
     - {fileID: 4281637774074219296, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
     - {fileID: -7862396843884538191, guid: 29f4f86b3cb224dab9518f3f10a2cb8e, type: 3}
@@ -412,7 +417,7 @@ MonoBehaviour:
   jumpForce: 11.5
   runSpeed: 7
   baseGravity: 3.5
-  fallMultiplier: 2.2
+  fallMultiplier: 2.5
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
