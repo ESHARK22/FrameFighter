@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420202db76e64f088b05d9473d204994, type: 3}
+  m_Name: DefaultFighterConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FighterConfig
+  moveSpeed: 4
+  runSpeed: 7
+  jumpForce: 11.5
+  groundFriction: 3
+  baseGravity: 0.63
+  fallMultiplier: 2.5
+  fastFallMultiplier: 3.46
+  terminalVelocity: 20
+  startingStocks: 3
+  weightMultiplier: 1
+  baseAttackForce: 10
+  abilityCooldown: 3
+  hitboxSize: {x: 1.2, y: 1.2}
+  hitboxOffset: {x: 0.8, y: 0}
+  knockbackLift: 0.35
+  hitstunDuration: 0.25

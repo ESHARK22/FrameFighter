@@ -413,24 +413,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   rigidBody: {fileID: 300885300}
   spriteAnimator: {fileID: 300885303}
-  moveSpeed: 4
-  jumpForce: 11.5
-  runSpeed: 7
-  fastFallMultiplier: 2
-  terminalVelocity: 20
-  baseGravity: 3.5
-  fallMultiplier: 1.2
-  groundFriction: 3
+  config: {fileID: 11400000, guid: cc6cc8a067ad44c149356b6fdbcffa1f, type: 2}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  isGrounded: 0
-  isRunning: 0
-  moveInput: {x: 0, y: 0}
-  stocks: 3
-  weightMultiplier: 1
-  baseAttackForce: 10
-  abilityCooldown: 3
 --- !u!70 &300885306
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

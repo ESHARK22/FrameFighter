@@ -11,63 +11,28 @@ public class Fighter : MonoBehaviour
     [BoxGroup("Components")] [Required] [SerializeField]
     protected SpriteAnimator spriteAnimator;
 
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float moveSpeed = 4f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float jumpForce = 12f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float runSpeed = 7f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float fastFallMultiplier = 1.5f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float terminalVelocity = 20f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float baseGravity = 4f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float fallMultiplier = 2.5f;
-
-    [BoxGroup("Movement Settings")] [SerializeField]
-    private float groundFriction = 10f;
+    [BoxGroup("Config")] [Expandable] [Required] [SerializeField]
+    protected FighterConfig config;
 
     [BoxGroup("Ground Check")] [SerializeField]
     private LayerMask groundLayer;
 
-    [BoxGroup("Debug")] [ReadOnly] [SerializeField]
+    // Runtime only state
+    protected int stocks;
     protected bool isGrounded;
-
-    [BoxGroup("Debug")] [ReadOnly] [SerializeField]
-    private bool isRunning;
-
-    [BoxGroup("Debug")] [ReadOnly] [SerializeField]
     protected Vector2 moveInput;
-
-    [BoxGroup("Fighter Stats")] [SerializeField]
-    protected int stocks = 3;
-
-    [BoxGroup("Fighter Stats")] [SerializeField]
-    protected float weightMultiplier = 1f;
-
-    [BoxGroup("Fighter Stats")] [SerializeField]
-    protected float baseAttackForce = 10f;
-
-    [BoxGroup("Fighter Stats")] [SerializeField]
-    protected float abilityCooldown = 3f;
-
+    
+    private bool _isRunning;
     private float _lastAbilityTime = -999f;
 
     public int Stocks => stocks;
-    public float WeightMultiplier => weightMultiplier;
-    public float BaseAttackForce => baseAttackForce;
+    public float WeightMultiplier => config.weightMultiplier;
+    public float BaseAttackForce => config.baseAttackForce;
     
     protected virtual void Awake()
     {
-        rigidBody.gravityScale = baseGravity;
+        stocks = config.startingStocks;
+        rigidBody.gravityScale = config.baseGravity;
         rigidBody.freezeRotation = true;
     }
 
@@ -78,7 +43,7 @@ public class Fighter : MonoBehaviour
 
     private void OnSprint(InputValue value)
     {
-        isRunning = value.isPressed;
+        _isRunning = value.isPressed;
     }
 
     private void OnJump(InputValue value)
@@ -87,7 +52,7 @@ public class Fighter : MonoBehaviour
         {
             if (isGrounded && !spriteAnimator.IsLocked)
             {
-                rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, jumpForce);
+                rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, config.jumpForce);
             }
         }
         else
@@ -106,9 +71,9 @@ public class Fighter : MonoBehaviour
         {
             if (isGrounded)
             {
-                if (isRunning && Mathf.Abs(moveInput.x) > 0.01f)
+                if (_isRunning && Mathf.Abs(moveInput.x) > 0.01f)
                 {
-                    var dashSpeed = runSpeed * 1.5f;
+                    var dashSpeed = config.runSpeed * 1.5f;
                     rigidBody.linearVelocity =
                         new Vector2(Mathf.Sign(moveInput.x) * dashSpeed, rigidBody.linearVelocity.y);
                 }
@@ -128,7 +93,7 @@ public class Fighter : MonoBehaviour
     {
         if (!value.isPressed) return;
 
-        if (Time.time < _lastAbilityTime + abilityCooldown)
+        if (Time.time < _lastAbilityTime + config.abilityCooldown)
         {
             Debug.Log($"[{gameObject.name}] Ability on cooldown!");
             return;
@@ -168,7 +133,7 @@ public class Fighter : MonoBehaviour
         }
         else if (Mathf.Abs(moveInput.x) > 0.01f)
         {
-            spriteAnimator.Play(isRunning ? CharacterAction.Run : CharacterAction.Walk);
+            spriteAnimator.Play(_isRunning ? CharacterAction.Run : CharacterAction.Walk);
         }
         else
         {
@@ -182,7 +147,7 @@ public class Fighter : MonoBehaviour
         {
             if (isGrounded)
             {
-                var slideX = Mathf.Lerp(rigidBody.linearVelocity.x, 0f, groundFriction * Time.fixedDeltaTime);
+                var slideX = Mathf.Lerp(rigidBody.linearVelocity.x, 0f, config.groundFriction * Time.fixedDeltaTime);
                 if (Mathf.Abs(slideX) < 0.05f) slideX = 0f;
 
                 rigidBody.linearVelocity = new Vector2(slideX, rigidBody.linearVelocity.y);
@@ -190,7 +155,7 @@ public class Fighter : MonoBehaviour
         }
         else
         {
-            var speed = isRunning ? runSpeed : moveSpeed;
+            var speed = _isRunning ? config.runSpeed : config.moveSpeed;
             rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
         }
 
@@ -199,19 +164,19 @@ public class Fighter : MonoBehaviour
 
         if (rigidBody.linearVelocity.y < 0f)
         {
-            var gravity = baseGravity * fallMultiplier;
-            if (isFastFalling) gravity *= fastFallMultiplier;
+            var gravity = config.baseGravity * config.fallMultiplier;
+            if (isFastFalling) gravity *= config.fastFallMultiplier;
             rigidBody.gravityScale = gravity;
         }
         else
         {
-            rigidBody.gravityScale = isFastFalling ? baseGravity * fastFallMultiplier : baseGravity;
+            rigidBody.gravityScale = isFastFalling ? config.baseGravity * config.fastFallMultiplier : config.baseGravity;
         }
 
         // Clamp Terminal Velocity 
-        if (rigidBody.linearVelocity.y < -terminalVelocity)
+        if (rigidBody.linearVelocity.y < -config.terminalVelocity)
         {
-            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, -terminalVelocity);
+            rigidBody.linearVelocity = new Vector2(rigidBody.linearVelocity.x, -config.terminalVelocity);
         }
     }
 }
