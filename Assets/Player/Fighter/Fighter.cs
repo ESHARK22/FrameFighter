@@ -21,14 +21,15 @@ public class Fighter : MonoBehaviour
     protected int stocks;
     protected bool isGrounded;
     protected Vector2 moveInput;
-    
+
     private bool _isRunning;
     private float _lastAbilityTime = -999f;
+    private float _hitstunTimer;
 
     public int Stocks => stocks;
     public float WeightMultiplier => config.weightMultiplier;
     public float BaseAttackForce => config.baseAttackForce;
-    
+
     protected virtual void Awake()
     {
         stocks = config.startingStocks;
@@ -84,11 +85,64 @@ public class Fighter : MonoBehaviour
                 }
             }
 
+            PerformAttack();
             spriteAnimator.PlayOneShot(CharacterAction.Slash,
                 () => { spriteAnimator.Play(isGrounded ? CharacterAction.Idle : CharacterAction.Jump); });
         }
     }
-    
+
+    private void PerformAttack()
+    {
+        var center = GetHitboxCenter();
+
+        // AABB Overlap Check
+        var hits = Physics2D.OverlapBoxAll(center, config.hitboxSize, 0f);
+        var hit = false;
+
+        foreach (var col in hits)
+        {
+            if (col.gameObject == gameObject) continue; // Ignore self
+
+            if (!col.TryGetComponent<Fighter>(out var defender)) continue;
+            
+            hit = true;
+
+            // Knockback Vector Math
+            var direction = (Vector2)defender.transform.position - (Vector2)transform.position;
+
+            // If both fighters overlap on the exact same pixel
+            if (direction.sqrMagnitude < 0.001f)
+            {
+                direction = spriteAnimator.Direction == FacingDirection.Left ? Vector2.left : Vector2.right;
+            }
+
+            direction.y += config.knockbackLift;
+            direction.Normalize();
+
+            var knockbackForce = config.baseAttackForce * defender.WeightMultiplier;
+            defender.ApplyImpulse(direction * knockbackForce);
+
+            Debug.Log($"[{gameObject.name}] Hit {defender.name} with force {knockbackForce}!");
+        }
+
+        if (!hit)
+        {
+            Debug.Log($"[{gameObject.name}] Attack missed (empty space).");
+        }
+    }
+
+    public virtual void ApplyImpulse(Vector2 impulse)
+    {
+        _hitstunTimer = config.hitstunDuration;
+        rigidBody.AddForce(impulse, ForceMode2D.Impulse);
+    }
+
+    private Vector2 GetHitboxCenter()
+    {
+        var sign = spriteAnimator.Direction == FacingDirection.Left ? -1f : 1f;
+        return (Vector2)transform.position + new Vector2(config.hitboxOffset.x * sign, config.hitboxOffset.y);
+    }
+
     private void OnAbility(InputValue value)
     {
         if (!value.isPressed) return;
@@ -102,7 +156,7 @@ public class Fighter : MonoBehaviour
         _lastAbilityTime = Time.time;
         UseAbility();
     }
-    
+
     public virtual void UseAbility()
     {
         Debug.Log($"[{gameObject.name}] Base UseAbility() triggered!");
@@ -143,7 +197,12 @@ public class Fighter : MonoBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if (spriteAnimator.IsLocked)
+        if (_hitstunTimer > 0f)
+        {
+            // Pause movement so knockback applies
+            _hitstunTimer -= Time.fixedDeltaTime;
+        }
+        else if (spriteAnimator.IsLocked)
         {
             if (isGrounded)
             {
@@ -170,7 +229,8 @@ public class Fighter : MonoBehaviour
         }
         else
         {
-            rigidBody.gravityScale = isFastFalling ? config.baseGravity * config.fastFallMultiplier : config.baseGravity;
+            rigidBody.gravityScale =
+                isFastFalling ? config.baseGravity * config.fastFallMultiplier : config.baseGravity;
         }
 
         // Clamp Terminal Velocity 
