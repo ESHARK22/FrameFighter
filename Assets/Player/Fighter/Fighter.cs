@@ -116,6 +116,7 @@ public class Fighter : MonoBehaviour
                 direction = spriteAnimator.Direction == FacingDirection.Left ? Vector2.left : Vector2.right;
             }
 
+            direction.Normalize();
             direction.y += config.knockbackLift;
             direction.Normalize();
 
@@ -222,7 +223,10 @@ public class Fighter : MonoBehaviour
         else
         {
             var speed = _isRunning ? config.runSpeed : config.moveSpeed;
-            rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
+            if (isGrounded || Mathf.Abs(moveInput.x) > 0.01f)
+            {
+                rigidBody.linearVelocity = new Vector2(moveInput.x * speed, rigidBody.linearVelocity.y);
+            }
         }
 
         // Gravity + Fast Fall Action

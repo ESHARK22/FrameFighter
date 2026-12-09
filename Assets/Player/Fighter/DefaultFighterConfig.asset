@@ -24,7 +24,7 @@ MonoBehaviour:
   weightMultiplier: 1
   baseAttackForce: 18
   abilityCooldown: 3
-  hitboxSize: {x: 1.2, y: 1.2}
-  hitboxOffset: {x: 0.8, y: 0}
-  knockbackLift: 0.35
-  hitstunDuration: 0.25
+  hitboxSize: {x: 0.75, y: 1}
+  hitboxOffset: {x: 0.55, y: 0}
+  knockbackLift: 0.45
+  hitstunDuration: 0.3
