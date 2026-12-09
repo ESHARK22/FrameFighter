@@ -30,6 +30,9 @@ public class Fighter : MonoBehaviour
     public float WeightMultiplier => config.weightMultiplier;
     public float BaseAttackForce => config.baseAttackForce;
 
+    public bool IsInHitstun => _hitstunTimer > 0f;
+    public event System.Action<Fighter> OnHitLanded;
+
     protected virtual void Awake()
     {
         stocks = config.startingStocks;
@@ -104,7 +107,7 @@ public class Fighter : MonoBehaviour
             if (col.gameObject == gameObject) continue; // Ignore self
 
             if (!col.TryGetComponent<Fighter>(out var defender)) continue;
-            
+
             hit = true;
 
             // Knockback Vector Math
@@ -120,13 +123,18 @@ public class Fighter : MonoBehaviour
             direction.y += config.knockbackLift;
             direction.Normalize();
 
+
             var knockbackForce = config.baseAttackForce * defender.WeightMultiplier;
             defender.ApplyImpulse(direction * knockbackForce);
 
             Debug.Log($"[{gameObject.name}] Hit {defender.name} with force {knockbackForce}!");
         }
 
-        if (!hit)
+        if (hit)
+        {
+            OnHitLanded?.Invoke(this);
+        }
+        else
         {
             Debug.Log($"[{gameObject.name}] Attack missed (empty space).");
         }
@@ -143,7 +151,7 @@ public class Fighter : MonoBehaviour
         var sign = spriteAnimator.Direction == FacingDirection.Left ? -1f : 1f;
         return (Vector2)transform.position + new Vector2(config.hitboxOffset.x * sign, config.hitboxOffset.y);
     }
-    
+
     private void OnDrawGizmosSelected()
     {
         if (config == null || spriteAnimator == null) return;

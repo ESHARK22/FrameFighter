@@ -27,6 +27,7 @@ public class GameManager : MonoBehaviour
     private List<PlayerSpawnSlot> spawnSlots = new List<PlayerSpawnSlot>();
 
     public List<Fighter> ActiveFighters { get; private set; } = new List<Fighter>();
+    public Fighter AdvantageFighter { get; private set; } 
 
     private void Awake()
     {
@@ -84,6 +85,7 @@ public class GameManager : MonoBehaviour
             if (playerInput.TryGetComponent<Fighter>(out var fighter))
             {
                 ActiveFighters.Add(fighter);
+                fighter.OnHitLanded += attacker => AdvantageFighter = attacker;
             }
         }
     }
