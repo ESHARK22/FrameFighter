@@ -142,6 +142,13 @@ public class Fighter : MonoBehaviour
         var sign = spriteAnimator.Direction == FacingDirection.Left ? -1f : 1f;
         return (Vector2)transform.position + new Vector2(config.hitboxOffset.x * sign, config.hitboxOffset.y);
     }
+    
+    private void OnDrawGizmosSelected()
+    {
+        if (config == null || spriteAnimator == null) return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireCube(GetHitboxCenter(), config.hitboxSize);
+    }
 
     private void OnAbility(InputValue value)
     {
