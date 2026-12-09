@@ -16,9 +16,9 @@ MonoBehaviour:
   runSpeed: 7
   jumpForce: 11.5
   groundFriction: 3
-  baseGravity: 0.63
+  baseGravity: 2.5
   fallMultiplier: 2.5
-  fastFallMultiplier: 3.46
+  fastFallMultiplier: 2
   terminalVelocity: 20
   startingStocks: 3
   weightMultiplier: 1
