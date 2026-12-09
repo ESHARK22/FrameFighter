@@ -16,13 +16,13 @@ MonoBehaviour:
   runSpeed: 7
   jumpForce: 11.5
   groundFriction: 3
-  baseGravity: 2.5
+  baseGravity: 3.5
   fallMultiplier: 2.5
   fastFallMultiplier: 2
   terminalVelocity: 20
   startingStocks: 3
   weightMultiplier: 1
-  baseAttackForce: 10
+  baseAttackForce: 18
   abilityCooldown: 3
   hitboxSize: {x: 1.2, y: 1.2}
   hitboxOffset: {x: 0.8, y: 0}
